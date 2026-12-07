@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1324"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="440" rx="16" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="958" height="438" rx="15" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Top Header -->
+  <text x="40" y="44" fill="#38bdf8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8">NEXORA CYBERTECH  •  ARQUITECTURA IAM PYME</text>
+  <text x="40" y="70" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="21" font-weight="700">Flujo Integrado de Identidades — Salida Segura</text>
+  <line x1="40" y1="86" x2="920" y2="86" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Node 1: Operador RRHH / TI -->
+  <rect x="40" y="145" width="175" height="150" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <rect x="40" y="145" width="175" height="6" rx="3" fill="#38bdf8"/>
+  <text x="127" y="180" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">OPERADOR</text>
+  <text x="127" y="202" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">TI / RR.HH.</text>
+  <text x="127" y="226" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Sesión HTTPS / CSRF</text>
+  <text x="127" y="245" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Alta / Baja en 1 Clic</text>
+  <rect x="65" y="262" width="125" height="22" rx="6" fill="#1e293b"/>
+  <text x="127" y="277" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Puerto 5000 (Web)</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="215" y1="220" x2="285" y2="220" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="250" y="209" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="10">POST /api/*</text>
+
+  <!-- Node 2: Core Ubuntu Server -->
+  <rect x="293" y="118" width="265" height="205" rx="14" fill="#0f172a" stroke="#2563eb" stroke-width="2"/>
+  <rect x="293" y="118" width="265" height="7" rx="3" fill="url(#accentGrad)"/>
+  <text x="425" y="150" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">NÚCLEO DE ORQUESTACIÓN</text>
+  <text x="425" y="173" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Ubuntu Server (Flask)</text>
+
+  <rect x="315" y="190" width="220" height="32" rx="7" fill="#162238" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="425" y="210" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Control de Contratos y Nómina</text>
+
+  <rect x="315" y="230" width="220" height="32" rx="7" fill="#162238" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="425" y="250" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Generador Criptográfico (secrets)</text>
+
+  <rect x="315" y="270" width="220" height="34" rx="7" fill="#064e3b" stroke="#059669" stroke-width="1"/>
+  <text x="425" y="291" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">Bitácora CSV • Ley N° 21.719</text>
+
+  <!-- Arrow 2 -> 3 (Top Right: Windows AD) -->
+  <path d="M 558 175 L 642 175" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="600" y="164" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="10">Webhook / WinRM</text>
+
+  <!-- Arrow 2 -> 4 (Bottom Right: Vaultwarden) -->
+  <path d="M 558 268 L 642 268" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="600" y="257" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="10">OAuth2 API / CLI</text>
+
+  <!-- Node 3: Windows Server AD -->
+  <rect x="650" y="110" width="270" height="118" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <rect x="650" y="110" width="6" height="118" rx="3" fill="#38bdf8"/>
+  <text x="672" y="136" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700">DIRECTORIO CORPORATIVO</text>
+  <text x="672" y="157" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Windows Server Active Directory</text>
+  <text x="672" y="179" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Rundeck + PowerShell remoto</text>
+  <text x="672" y="198" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Alta, bloqueo y causal legal en AD</text>
+  <text x="672" y="216" fill="#64748b" font-family="Consolas, monospace" font-size="10.5">Dominio: nexo.cybertech.com</text>
+
+  <!-- Node 4: Vaultwarden -->
+  <rect x="650" y="244" width="270" height="118" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <rect x="650" y="244" width="6" height="118" rx="3" fill="#34d399"/>
+  <text x="672" y="270" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700">BÓVEDA ZERO-KNOWLEDGE</text>
+  <text x="672" y="291" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Vaultwarden + Bitwarden CLI</text>
+  <text x="672" y="313" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Invitación con mínimo privilegio</text>
+  <text x="672" y="332" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Expulsión inmediata + rotación 30s</text>
+  <text x="672" y="350" fill="#64748b" font-family="Consolas, monospace" font-size="10.5">Sin claves en texto plano</text>
+
+  <!-- Footer Metrics Strip -->
+  <rect x="40" y="384" width="880" height="36" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+  <text x="60" y="407" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700">IMPACTO MEDIDO:</text>
+  <text x="180" y="407" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">3 bajas automatizadas en 37,8 s (~12,6 s/usuario) vs. 2 min 37 s manual  •  &gt;90 % reducción operativa</text>
+</svg>

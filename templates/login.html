@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salida Segura — Nexora CyberTech</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .login-shell {
+            width: 100%;
+            max-width: 410px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+        }
+        .brand-header {
+            background: #0b162a;
+            padding: 2.2rem 2rem 1.8rem;
+            text-align: center;
+            color: #f8fafc;
+        }
+        .logo-mark{width:76px;height:76px;margin:0 auto 1rem;}
+        .brand-header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+        .brand-header p { font-size: 0.8rem; color: #94a3b8; margin-top: 0.3rem; }
+        .form-body { padding: 2rem; }
+        .field { margin-bottom: 1.2rem; }
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.45rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: #0f172a;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+        input:focus {
+            background: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        button {
+            width: 100%;
+            padding: 0.82rem;
+            border: none;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            margin-top: 0.4rem;
+        }
+        button:hover { background: #1e293b; }
+        .err {
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 0.75rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #fecaca;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <div class="brand-header">
+            <div class="logo-mark"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;"><defs><linearGradient id="nxL" x1="15%" y1="85%" x2="85%" y2="15%"><stop offset="0%" stop-color="#2563eb"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="#0d1b33" stroke="url(#nxL)" stroke-width="2.6"/><path d="M 30 28 L 50 20 L 70 28" fill="none" stroke="url(#nxL)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M 30 35 L 30 52 C 30 64 40 73 50 79 C 60 73 70 64 70 52 L 70 35" fill="none" stroke="url(#nxL)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M 37 61 L 37 34 L 63 61 L 63 34" fill="none" stroke="url(#nxL)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M 37 61 L 37 34 L 63 61 L 63 34" fill="none" stroke="#0d1b33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h1 style="letter-spacing:0.06em;color:#38bdf8;">SALIDA SEGURA</h1>
+            <p>Nexora CyberTech &bull; Control de Accesos</p>
+        </div>
+        <div class="form-body">
+            {% if error %}<div class="err">{{ error }}</div>{% endif %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                    <label for="username">Usuario Administrador</label>
+                    <input type="text" id="username" name="username" placeholder="admin.iam" required autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••••••" required>
+                </div>
+                <button type="submit">Ingresar al Panel</button>
+            </form>
+            <div class="footer-note">Entorno Aislado &bull; Cumplimiento Ley 21.719</div>
+        </div>
+    </div>
+</body>
+</html>

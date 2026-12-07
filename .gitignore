@@ -1,0 +1,15 @@
+# Secretos y configuración local
+.env
+*.bak
+*.tmp
+
+# Datos operativos en tiempo de ejecución
+empleados.json
+auditoria_iam.csv
+
+# Entorno Python e IDE
+__pycache__/
+*.pyc
+venv/
+.venv/
+.vscode/

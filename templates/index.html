@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salida Segura — Nexora CyberTech</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+    <style>
+        :root {
+            --bg-sidebar: #0b162a;
+            --bg-sidebar-hover: #1e293b;
+            --bg-canvas: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #e11d48;
+            --danger-hover: #be123c;
+            --success: #059669;
+            --warning: #d97706;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sidebar Minimalista */
+        .sidebar {
+            width: 256px;
+            background: var(--bg-sidebar);
+            color: #f8fafc;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1e293b;
+        }
+        .brand-box {
+            padding: 1.5rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        .brand-icon{width:44px;height:44px;flex-shrink:0;}
+        .brand-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+        .brand-sub { font-size: 0.72rem; color: #94a3b8; }
+
+        .nav-section { padding: 1rem 0.75rem; flex: 1; }
+        .nav-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            font-weight: 700;
+            padding: 0 0.75rem 0.5rem;
+        }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.68rem 0.85rem;
+            border-radius: 8px;
+            color: #cbd5e1;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nav-item-left { display: flex; align-items: center; gap: 0.7rem; }
+        .nav-item:hover { background: var(--bg-sidebar-hover); color: #ffffff; }
+        .nav-item.active { background: #2563eb; color: #ffffff; font-weight: 600; }
+        .nav-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .nav-badge {
+            background: #e11d48;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.48rem;
+            border-radius: 999px;
+        }
+
+        .sidebar-footer {
+            padding: 1.1rem 1.2rem;
+            border-top: 1px solid #1e293b;
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+        .operator-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.7rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        .footer-links { display: flex; justify-content: space-between; align-items: center; }
+        .footer-links a { color: #38bdf8; text-decoration: none; font-weight: 500; font-size: 0.76rem; }
+        .footer-links a.logout { color: #94a3b8; }
+        .footer-links a:hover { text-decoration: underline; }
+
+        /* Workspace */
+        .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            height: 60px;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .page-heading { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+        .status-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+        .dot.warn { background: #f59e0b; }
+
+        .content { padding: 1.8rem 2rem; max-width: 1240px; width: 100%; margin: 0 auto; }
+        .panel-view { display: none; }
+        .panel-view.active { display: block; }
+
+        /* KPI Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; margin-bottom: 1.5rem; }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.3rem 1.4rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        }
+        .kpi-lbl { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+        .kpi-val { font-size: 2rem; font-weight: 800; margin: 0.35rem 0 0.2rem; letter-spacing: -0.03em; }
+        .kpi-val.danger { color: var(--danger); }
+        .kpi-val.success { color: var(--success); }
+        .kpi-foot { font-size: 0.73rem; color: var(--text-muted); }
+
+        /* Banner Acción Requerida */
+        .action-banner {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .action-banner-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.9rem;
+        }
+        .action-banner-title { font-size: 0.92rem; font-weight: 700; color: #9f1239; display: flex; align-items: center; gap: 0.5rem; }
+        .pending-row {
+            background: #ffffff;
+            border: 1px solid #ffe4e6;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .pending-row:last-child { margin-bottom: 0; }
+
+        /* Cards & Grids */
+        .two-col { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            margin-bottom: 1.5rem;
+        }
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .card-title { font-size: 0.98rem; font-weight: 700; }
+        .card-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+        /* Donut & Bars */
+        .donut-box { display: flex; flex-direction: column; align-items: center; padding: 0.8rem 0; }
+        .donut {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(#2563eb 0% {{ ((kpi.activos / kpi.total) * 100)|round|int if kpi.total else 100 }}%, #e2e8f0 {{ ((kpi.activos / kpi.total) * 100)|round|int if kpi.total else 100 }}% 100%);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .donut-hole {
+            width: 104px; height: 104px; border-radius: 50%; background: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .donut-pct { font-size: 1.55rem; font-weight: 800; color: var(--text-main); }
+        .donut-sub { font-size: 0.7rem; color: var(--text-muted); }
+
+        .bar-row { margin-bottom: 0.95rem; }
+        .bar-meta { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .bar-meta span:last-child { color: var(--text-muted); font-weight: 500; }
+        .bar-bg { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+        .bar-fg { height: 100%; background: linear-gradient(90deg, #2563eb, #0ea5e9); border-radius: 999px; }
+
+        /* Vault Cards Grid */
+        .vault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .vault-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.15rem;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.9rem;
+            transition: border-color 0.15s ease;
+        }
+        .vault-card:hover { border-color: #94a3b8; }
+        .vault-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+        .vault-name { font-weight: 700; font-size: 0.92rem; }
+        .vault-cat { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+        .vault-meta { font-size: 0.74rem; color: #475569; background: #f8fafc; padding: 0.5rem 0.65rem; border-radius: 6px; }
+
+        /* Tables & Badges */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th {
+            text-align: left;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        td { padding: 0.85rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background: #f8fafc; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            margin: 0.12rem;
+        }
+        .b-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .b-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .b-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .b-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+        /* Buttons & Forms */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.58rem 1rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-outline { background: #fff; color: var(--text-main); border-color: #cbd5e1; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn-sm { padding: 0.4rem 0.72rem; font-size: 0.76rem; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.1rem; }
+        label { display: block; font-size: 0.75rem; font-weight: 600; color: #475569; margin-bottom: 0.4rem; }
+        input[type="text"], input[type="password"], select {
+            width: 100%; padding: 0.68rem 0.85rem; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 0.86rem; background: #fff; outline: none;
+        }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .checks-wrap { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.3rem; }
+        .check-chip {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            padding: 0.48rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px;
+            font-size: 0.8rem; cursor: pointer; background: #f8fafc;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 14px; max-width: 480px; width: 100%;
+            padding: 1.6rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .modal-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.45; }
+        .secret-box {
+            background: #0f172a; color: #38bdf8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.1rem; font-weight: 700; padding: 0.9rem 1rem; border-radius: 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+            margin: 0.8rem 0; letter-spacing: 0.04em;
+        }
+        .timer-bar { height: 4px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 0.8rem; }
+        .timer-fill { height: 100%; background: #2563eb; width: 100%; transition: width 1s linear; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; flex-wrap: wrap; }
+
+        .toast {
+            position: fixed; bottom: 1.4rem; right: 1.4rem; background: #0f172a; color: #fff;
+            padding: 0.85rem 1.2rem; border-radius: 10px; font-size: 0.84rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); display: none; z-index: 60; max-width: 380px;
+        }
+        .toast.show { display: block; }
+
+        @media (max-width: 960px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .nav-list { flex-direction: row; overflow-x: auto; }
+            .kpi-grid, .vault-grid { grid-template-columns: repeat(2, 1fr); }
+            .two-col, .form-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .kpi-grid, .vault-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-icon"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;"><defs><linearGradient id="nxS" x1="15%" y1="85%" x2="85%" y2="15%"><stop offset="0%" stop-color="#2563eb"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="#0d1b33" stroke="url(#nxS)" stroke-width="2.6"/><path d="M 30 28 L 50 20 L 70 28" fill="none" stroke="url(#nxS)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M 30 35 L 30 52 C 30 64 40 73 50 79 C 60 73 70 64 70 52 L 70 35" fill="none" stroke="url(#nxS)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M 37 61 L 37 34 L 63 61 L 63 34" fill="none" stroke="url(#nxS)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M 37 61 L 37 34 L 63 61 L 63 34" fill="none" stroke="#0d1b33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div>
+                <div class="brand-title" style="letter-spacing:0.03em;color:#38bdf8;">SALIDA SEGURA</div>
+                <div class="brand-sub">Nexora CyberTech</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Operación Diaria</div>
+            <ul class="nav-list">
+                <li class="nav-item active" onclick="showTab('tab-resumen', 'Resumen Ejecutivo', this)">
+                    <span class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        Resumen
+                    </span>
+                </li>
+                <li class="nav-item" onclick="showTab('tab-personal', 'Personal y Desvinculación', this)">
+                    <span class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Personal (1-Clic)
+                    </span>
+                </li>
+                <li class="nav-item" onclick="showTab('tab-boveda', 'Bóveda y Rotación', this)">
+                    <span class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Bóveda Vaultwarden
+                    </span>
+                    {% if kpi.pendientes > 0 %}<span class="nav-badge">{{ kpi.pendientes }}</span>{% endif %}
+                </li>
+                <li class="nav-item" onclick="showTab('tab-alta', 'Alta de Trabajador', this)">
+                    <span class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        Nuevo Ingreso
+                    </span>
+                </li>
+                <li class="nav-item" onclick="showTab('tab-auditoria', 'Auditoría y Cumplimiento', this)">
+                    <span class="nav-item-left">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Auditoría
+                    </span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="operator-chip">
+                <span>{{ operator }}</span>
+                <span class="badge b-slate" style="margin:0;">Admin</span>
+            </div>
+            <div class="footer-links">
+                <a href="{{ vw_url }}/#/organizations/{{ vw_org_id }}/members" target="_blank">Miembros Vault &nearr;</a>
+                <a href="/logout" class="logout">Salir</a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-wrap">
+        <header class="topbar">
+            <div class="page-heading" id="topbar-title">Resumen Ejecutivo</div>
+            <div class="status-group">
+                <span class="status-pill"><span class="dot"></span> AD: nexo.cybertech.com</span>
+                <span class="status-pill">
+                    <span class="dot {{ '' if vault_status.conectado else 'warn' }}"></span>
+                    Vaultwarden: {{ 'Conectado' if vault_status.conectado else 'Local' }}
+                </span>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- TAB 1: RESUMEN EJECUTIVO -->
+            <div id="tab-resumen" class="panel-view active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">Personal Activo</div>
+                        <div class="kpi-val success">{{ kpi.activos }}</div>
+                        <div class="kpi-foot">Cuentas habilitadas en dominio</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">Claves por Rotar</div>
+                        <div class="kpi-val {{ 'danger' if kpi.pendientes > 0 else '' }}">{{ kpi.pendientes }}</div>
+                        <div class="kpi-foot">Accesos compartidos de ex-empleados</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">Bajas Ejecutadas</div>
+                        <div class="kpi-val">{{ kpi.desvinculados }}</div>
+                        <div class="kpi-foot">Bloqueadas y auditadas</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">Bóveda Compartida</div>
+                        <div class="kpi-val">{{ catalogo_plataformas|length }}</div>
+                        <div class="kpi-foot">Recursos protegidos en Vaultwarden</div>
+                    </div>
+                </div>
+
+                {% if pendientes_lista %}
+                <div class="action-banner">
+                    <div class="action-banner-head">
+                        <div class="action-banner-title">
+                            Acción Requerida: Rotar claves compartidas tras desvinculación ({{ pendientes_lista|length }})
+                        </div>
+                    </div>
+                    {% for item in pendientes_lista %}
+                    <div class="pending-row">
+                        <div>
+                            <strong>{{ item.plataforma }}</strong>
+                            <span style="font-size:0.8rem; color:#64748b;">&bull; Era utilizada por <strong>{{ item.nombre }}</strong> ({{ item.usuario }})</span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button class="btn btn-primary btn-sm" onclick="iniciarRotacion('{{ item.plataforma }}', '{{ item.usuario }}')">
+                                Rotar Clave en Vaultwarden
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="cerrarPendiente('{{ item.usuario }}', '{{ item.plataforma }}')">
+                                Marcar Listo
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if contratos_alerta %}
+                <div class="action-banner" style="background:#fffbeb; border-color:#fde68a;">
+                    <div class="action-banner-head">
+                        <div class="action-banner-title" style="color:#92400e;">
+                            Aviso de Contratos por Vencer o Vencidos ({{ contratos_alerta|length }})
+                        </div>
+                    </div>
+                    {% for emp in contratos_alerta %}
+                    <div class="pending-row" style="border-color:#fef3c7;">
+                        <div>
+                            <strong>{{ emp.nombre }}</strong> <span style="font-size:0.78rem; color:#64748b;">({{ emp.usuario }} &bull; {{ emp.departamento }})</span>
+                            <span class="badge {{ 'b-red' if emp.contrato_info.nivel in ('vencido', 'critico') else 'b-amber' }}" style="margin-left:0.4rem;">
+                                {{ emp.contrato_info.etiqueta }} ({{ emp.contrato_info.fecha_fin }})
+                            </span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalRenovar('{{ emp.usuario }}', '{{ emp.nombre }}', '{{ emp.contrato_info.tipo }}', '{{ emp.contrato_info.fecha_fin }}')">
+                                Renovar Contrato
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="abrirModalBaja('{{ emp.usuario }}', '{{ emp.nombre }}')">
+                                Dar de Baja
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="two-col">
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Vigencia de Identidades</div>
+                                <div class="card-desc">Estado actual del directorio del local</div>
+                            </div>
+                        </div>
+                        <div class="donut-box">
+                            <div class="donut">
+                                <div class="donut-hole">
+                                    <span class="donut-pct">{{ ((kpi.activos / kpi.total) * 100)|round|int if kpi.total else 100 }}%</span>
+                                    <span class="donut-sub">Activos</span>
+                                </div>
+                            </div>
+                            <div style="margin-top:1rem; font-size:0.78rem; color:var(--text-muted);">
+                                {{ kpi.activos }} activos &bull; {{ kpi.desvinculados }} desvinculados
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Exposición en Plataformas Externas</div>
+                                <div class="card-desc">Trabajadores activos con acceso a cuentas compartidas</div>
+                            </div>
+                        </div>
+                        {% for plat, cant in plataformas.items() %}
+                        <div class="bar-row">
+                            <div class="bar-meta">
+                                <span>{{ plat }}</span>
+                                <span>{{ cant }} usuario(s)</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fg" style="width: {{ ((cant / kpi.activos) * 100)|round|int if kpi.activos else 0 }}%;"></div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="font-size:0.84rem; color:var(--text-muted);">Sin plataformas externas asignadas.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PERSONAL Y DESVINCULACIÓN -->
+            <div id="tab-personal" class="panel-view">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Nómina y Desvinculación en 1 Clic</div>
+                            <div class="card-desc">Bloquea Active Directory, revoca permisos de organización en Vaultwarden y guía la rotación de claves.</div>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Trabajador</th>
+                                    <th>Área</th>
+                                    <th>Estado</th>
+                                    <th>Contrato</th>
+                                    <th>Accesos Compartidos</th>
+                                    <th style="text-align:right;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in empleados %}
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:700;">{{ emp.nombre }}</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted);">{{ emp.usuario }}</div>
+                                    </td>
+                                    <td>{{ emp.departamento }}</td>
+                                    <td>
+                                        {% if emp.estado == 'Activo' %}
+                                        <span class="badge b-green">Activo</span>
+                                        {% else %}
+                                        <span class="badge b-red">Desvinculado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if emp.estado == 'Activo' %}
+                                            {% if emp.contrato_info.nivel == 'indefinido' %}
+                                            <span class="badge b-slate">Indefinido</span>
+                                            {% elif emp.contrato_info.nivel in ('vencido', 'critico') %}
+                                            <span class="badge b-red">{{ emp.contrato_info.etiqueta }}</span>
+                                            <div style="font-size:0.71rem; color:#b91c1c; margin-top:0.15rem;">Vence: {{ emp.contrato_info.fecha_fin }}</div>
+                                            {% elif emp.contrato_info.nivel == 'por_vencer' %}
+                                            <span class="badge b-amber">{{ emp.contrato_info.etiqueta }}</span>
+                                            <div style="font-size:0.71rem; color:#b45309; margin-top:0.15rem;">Vence: {{ emp.contrato_info.fecha_fin }}</div>
+                                            {% else %}
+                                            <span class="badge b-green">{{ emp.contrato_info.etiqueta }}</span>
+                                            <div style="font-size:0.71rem; color:var(--text-muted); margin-top:0.15rem;">Vence: {{ emp.contrato_info.fecha_fin }}</div>
+                                            {% endif %}
+                                        {% else %}
+                                        <span style="font-size:0.75rem; color:var(--text-muted);">Finalizado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for plat in emp.alcance_externo %}
+                                            {% if plat in emp.pendientes_manuales %}
+                                            <span class="badge b-amber" style="cursor:pointer;" onclick="iniciarRotacion('{{ plat }}', '{{ emp.usuario }}')">
+                                                {{ plat }} (Rotar)
+                                            </span>
+                                            {% else %}
+                                            <span class="badge b-slate">{{ plat }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                        <span style="font-size:0.76rem; color:var(--text-muted);">Solo dominio</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td style="text-align:right;">
+                                        {% if emp.estado == 'Activo' %}
+                                        <div style="display:inline-flex; gap:0.45rem; justify-content:flex-end; flex-wrap:wrap;">
+                                            <button class="btn btn-outline btn-sm" onclick="abrirModalRenovar('{{ emp.usuario }}', '{{ emp.nombre }}', '{{ emp.contrato_info.tipo }}', '{{ emp.contrato_info.fecha_fin }}')">
+                                                Renovar
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="abrirModalBaja('{{ emp.usuario }}', '{{ emp.nombre }}')">
+                                                Dar de Baja
+                                            </button>
+                                        </div>
+                                        {% else %}
+                                        <div style="display:inline-flex; gap:0.45rem; justify-content:flex-end; flex-wrap:wrap;">
+                                            <button class="btn btn-outline btn-sm" onclick="reactivarUsuario('{{ emp.usuario }}')">
+                                                Reactivar
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="abrirModalEliminar('{{ emp.usuario }}', '{{ emp.nombre }}', {{ emp.pendientes_manuales|length }})">
+                                                Borrar
+                                            </button>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: BÓVEDA Y ROTACIÓN VAULTWARDEN -->
+            <div id="tab-boveda" class="panel-view">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Bóveda de Accesos Compartidos (Vaultwarden)</div>
+                            <div class="card-desc">Genera una contraseña segura, actualiza la bóveda y cópiala en 1 clic para pegarla en la plataforma externa.</div>
+                        </div>
+                        <span class="status-pill">
+                            <span class="dot {{ '' if vault_status.conectado else 'warn' }}"></span>
+                            {{ vault_status.mensaje }}
+                        </span>
+                    </div>
+
+                    <div class="vault-grid">
+                        {% for plat in catalogo_plataformas %}
+                        <div class="vault-card">
+                            <div class="vault-top">
+                                <div>
+                                    <div class="vault-name">{{ plat.nombre }}</div>
+                                    <div class="vault-cat">{{ plat.categoria }}</div>
+                                </div>
+                                <span class="badge {{ 'b-red' if plat.criticidad == 'Crítica' else 'b-amber' }}">{{ plat.criticidad }}</span>
+                            </div>
+                            <div class="vault-meta">
+                                <div>Usuarios activos con acceso: <strong>{{ plataformas.get(plat.nombre, 0) }}</strong></div>
+                                <div style="margin-top:0.2rem;">Última rotación: <strong>{{ ultimas_rotaciones.get(plat.nombre, 'Sin registro reciente') }}</strong></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="iniciarRotacion('{{ plat.nombre }}', '')">
+                                Rotar Contraseña Ahora
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Miembros en Organización Vaultwarden</div>
+                            <div class="card-desc">Invita usuarios o revoca accesos directamente en la organización ({{ miembros_vw|length }} miembro(s))</div>
+                        </div>
+                        <a href="{{ vw_url }}/#/organizations/{{ vw_org_id }}/members" target="_blank" class="btn btn-outline btn-sm">Confirmar en Vaultwarden &nearr;</a>
+                    </div>
+
+                    <form onsubmit="invitarMiembroVW(event)" style="display:flex; gap:0.7rem; flex-wrap:wrap; margin-bottom:1.2rem; background:#f8fafc; padding:0.9rem; border-radius:10px; border:1px solid var(--border);">
+                        <input type="text" id="vw-invite-email" placeholder="correo@nexo.cybertech.com" required style="flex:2; min-width:210px;">
+                        <select id="vw-invite-rol" style="flex:1; min-width:150px;">
+                            <option value="2">Usuario Estándar</option>
+                            <option value="3">Gestor de Colección</option>
+                            <option value="1">Administrador</option>
+                        </select>
+                        <select id="vw-invite-plat" style="flex:1.4; min-width:190px;">
+                            <option value="">Sin colección inicial</option>
+                            {% for plat in catalogo_plataformas %}
+                            <option value="{{ plat.nombre }}">Acceso: {{ plat.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm" id="btn-vw-invite">Invitar a Bóveda</button>
+                    </form>
+
+                    {% if miembros_vw %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Correo / Usuario</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th style="text-align:right;">Control</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in miembros_vw %}
+                                <tr>
+                                    <td><strong>{{ m.email or m.name }}</strong></td>
+                                    <td>{{ 'Propietario' if m.type == 0 else ('Admin' if m.type == 1 else ('Gestor' if m.type == 3 else 'Usuario')) }}</td>
+                                    <td>
+                                        {% if m.status == 2 %}
+                                        <span class="badge b-green">Confirmado</span>
+                                        {% elif m.status == 1 %}
+                                        <span class="badge b-amber">Aceptado (Falta confirmar)</span> <a href="{{ vw_url }}/#/organizations/{{ vw_org_id }}/members" target="_blank" style="font-size:0.75rem; font-weight:600; color:#2563eb; margin-left:0.35rem; text-decoration:none;">Confirmar &nearr;</a>
+                                        {% else %}
+                                        <span class="badge b-slate">Invitado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <button class="btn btn-danger btn-sm" onclick="revocarMiembroVW('{{ m.id }}', '{{ m.email }}')">
+                                            Revocar Acceso
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="font-size:0.83rem; color:var(--text-muted);">
+                        No hay miembros registrados en la organización (estado: {{ vault_status.mensaje }}).
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- TAB 4: NUEVO INGRESO -->
+            <div id="tab-alta" class="panel-view">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Registrar Nuevo Trabajador</div>
+                            <div class="card-desc">Crea la cuenta en Active Directory vía Rundeck y cataloga qué plataformas compartidas utilizará.</div>
+                        </div>
+                    </div>
+                    <form id="form-alta" onsubmit="crearTrabajador(event)">
+                        <div class="form-grid">
+                            <div>
+                                <label>Usuario de Sistema (nombre.apellido)</label>
+                                <input type="text" id="alta-usuario" placeholder="ej. sofia.lopez" required>
+                            </div>
+                            <div>
+                                <label>Nombre Completo</label>
+                                <input type="text" id="alta-nombre" placeholder="ej. Sofía López" required>
+                            </div>
+                            <div>
+                                <label>Área / Puesto</label>
+                                <input type="text" id="alta-depto" placeholder="ej. Atención Local" required>
+                            </div>
+                            <div>
+                                <label>Correo Bóveda Vaultwarden (Opcional)</label>
+                                <input type="text" id="alta-email" placeholder="Por defecto: usuario@nexo.cybertech.com">
+                            </div>
+                            <div>
+                                <label>Contraseña Inicial Active Directory (mín. 8 caracteres)</label>
+                                <input type="password" id="alta-pass" placeholder="Nexora2026!" required>
+                            </div>
+                            <div>
+                                <label>Duración de Contrato</label>
+                                <select id="alta-tipo-contrato" onchange="toggleContratoCampos()">
+                                    <option value="Indefinido" selected>Indefinido (Sin vencimiento)</option>
+                                    <option value="Plazo Fijo">Plazo Fijo (Con contador de aviso)</option>
+                                </select>
+                            </div>
+                            <div id="wrap-contrato-plazo" style="display:none; grid-column: span 2; background:#f8fafc; padding:0.9rem; border-radius:8px; border:1px solid var(--border);">
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                                    <div>
+                                        <label>Atajo de Duración</label>
+                                        <select id="alta-dias-preset" onchange="aplicarPresetContrato()">
+                                            <option value="15">15 días (Prueba rápida)</option>
+                                            <option value="30" selected>30 días (1 mes)</option>
+                                            <option value="90">90 días (3 meses)</option>
+                                            <option value="180">180 días (6 meses)</option>
+                                            <option value="custom">Elegir fecha exacta</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Fecha de Término de Contrato</label>
+                                        <input type="date" id="alta-fecha-fin" style="width:100%; padding:0.64rem 0.85rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; background:#fff;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <label>Plataformas Compartidas Asignadas (Invita automáticamente a Vaultwarden si seleccionas al menos una)</label>
+                        <div class="checks-wrap">
+                            {% for plat in catalogo_plataformas %}
+                            <label class="check-chip">
+                                <input type="checkbox" name="alcance" value="{{ plat.nombre }}"> {{ plat.nombre }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-crear">Crear Cuenta y Registrar</button>
+                    </form>
+                    <div id="alta-resultado" style="display:none; margin-top:1.1rem;"></div>
+                </div>
+            </div>
+
+            <!-- TAB 5: AUDITORÍA -->
+            <div id="tab-auditoria" class="panel-view">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Bitácora de Auditoría y Trazabilidad</div>
+                            <div class="card-desc">Respaldo histórico de bajas, rotaciones de clave y verificaciones (Cumplimiento Ley 21.719).</div>
+                        </div>
+                        <a href="/exportar-csv" class="btn btn-outline btn-sm">Descargar Respaldo CSV</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Usuario / Recurso</th>
+                                    <th>Acción</th>
+                                    <th>Detalle</th>
+                                    <th>Responsable</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr>
+                                    <td style="white-space:nowrap; font-size:0.78rem;">{{ log.hora }}</td>
+                                    <td><strong>{{ log.usuario }}</strong></td>
+                                    <td><span class="badge b-slate">{{ log.accion }}</span></td>
+                                    <td style="font-size:0.8rem; color:#475569;">{{ log.detalle }}</td>
+                                    <td>{{ log.operador }}</td>
+                                    <td><span class="badge b-green">{{ log.estado }}</span></td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Aún no hay registros en la bitácora.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: CONFIRMAR DESVINCULACIÓN -->
+    <div class="modal-backdrop" id="modal-baja">
+        <div class="modal-box">
+            <div class="modal-title" id="baja-titulo">Desvincular Trabajador</div>
+            <div class="modal-sub" id="baja-desc">
+                Esta acción bloqueará inmediatamente su cuenta en Active Directory, revocará sus grupos y retirará su acceso a Vaultwarden.
+            </div>
+            <label for="baja-causal">Motivo de Salida</label>
+            <select id="baja-causal">
+                <option value="Término de contrato">Término de contrato</option>
+                <option value="Renuncia voluntaria">Renuncia voluntaria</option>
+                <option value="Despido">Despido</option>
+                <option value="Fin de temporada">Fin de temporada</option>
+            </select>
+            <div id="baja-resultado" style="margin-top:1rem; display:none;"></div>
+            <div class="modal-actions" id="baja-botones">
+                <button class="btn btn-outline" onclick="cerrarModal('modal-baja')">Cancelar</button>
+                <button class="btn btn-danger" id="btn-confirmar-baja" onclick="ejecutarDesvinculacion()">Confirmar Baja Ahora</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ROTACIÓN DE CLAVE VAULTWARDEN -->
+    <div class="modal-backdrop" id="modal-rotacion">
+        <div class="modal-box">
+            <div class="modal-title" id="rot-titulo">Nueva Contraseña Generada</div>
+            <div class="modal-sub" id="rot-sub">
+                Copia esta clave y pégala en la configuración de la plataforma externa para invalidar el acceso anterior.
+            </div>
+            <div class="secret-box">
+                <span id="rot-clave">••••••••••••••••</span>
+                <button class="btn btn-primary btn-sm" onclick="copiarClave()">Copiar</button>
+            </div>
+            <div class="timer-bar"><div class="timer-fill" id="rot-timer-bar"></div></div>
+            <div style="font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+                <span id="rot-estado-vw">Sincronizando...</span>
+                <span id="rot-segundos">Se ocultará en 30s</span>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="cerrarModal('modal-rotacion')">Cerrar</button>
+                <button class="btn btn-primary" id="btn-confirmar-pega" style="display:none;" onclick="confirmarPlataformaActualizada()">
+                    Confirmar Clave Actualizada
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: QUITAR REGISTRO DE LA TABLA -->
+    <div class="modal-backdrop" id="modal-eliminar">
+        <div class="modal-box">
+            <div class="modal-title" id="elim-titulo">Quitar de la tabla</div>
+            <div class="modal-sub" id="elim-desc"></div>
+            <div id="elim-alerta-pendientes" style="display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:0.75rem 0.9rem; border-radius:8px; font-size:0.8rem; margin-bottom:0.8rem;"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="cerrarModal('modal-eliminar')">Cancelar</button>
+                <button class="btn btn-danger" id="btn-confirmar-eliminar" onclick="ejecutarEliminacion()">Quitar de la Tabla</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- MODAL 4: RENOVAR / MODIFICAR CONTRATO -->
+    <div class="modal-backdrop" id="modal-renovar">
+        <div class="modal-box">
+            <div class="modal-title" id="ren-titulo">Gestionar Contrato</div>
+            <div class="modal-sub" id="ren-desc">Define una nueva fecha de término o pasa al trabajador a contrato indefinido.</div>
+            <label for="ren-tipo">Modalidad de Contrato</label>
+            <select id="ren-tipo" onchange="toggleRenovarCampos()" style="margin-bottom:0.9rem;">
+                <option value="Indefinido">Indefinido (Sin vencimiento)</option>
+                <option value="Plazo Fijo">Plazo Fijo (Extender fecha)</option>
+            </select>
+            <div id="ren-fecha-wrap" style="display:none;">
+                <div style="display:flex; gap:0.4rem; margin-bottom:0.6rem; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="sumarDiasRenovar(15)">+15 días</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="sumarDiasRenovar(30)">+30 días</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="sumarDiasRenovar(90)">+90 días</button>
+                </div>
+                <label for="ren-fecha">Nueva Fecha de Término</label>
+                <input type="date" id="ren-fecha" style="width:100%; padding:0.64rem 0.85rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; background:#fff;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="cerrarModal('modal-renovar')">Cancelar</button>
+                <button class="btn btn-primary" id="btn-confirmar-renovar" onclick="ejecutarRenovacion()">Guardar Contrato</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const CSRF_TOKEN = {{ csrf_token|tojson }};
+        const VW_PORTAL_URL = {{ (vw_url ~ '/#/organizations/' ~ vw_org_id ~ '/members')|tojson }};
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        let usuarioBajaActual = "";
+        let rotacionPlataforma = "";
+        let rotacionUsuario = "";
+        let rotacionClavePlana = "";
+        let rotacionInterval = null;
+
+        function showTab(tabId, title, el) {
+            document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (el) el.classList.add('active');
+            document.getElementById('topbar-title').textContent = title;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 4000);
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'modal-rotacion' && rotacionInterval) {
+                clearInterval(rotacionInterval);
+                rotacionClavePlana = "";
+            }
+        }
+
+        function abrirModalBaja(usuario, nombre) {
+            usuarioBajaActual = usuario;
+            document.getElementById('baja-titulo').textContent = `Dar de baja a ${nombre}`;
+            document.getElementById('baja-desc').textContent = `Se bloqueará la cuenta '${usuario}' en Active Directory y se revocará su acceso en Vaultwarden.`;
+            document.getElementById('baja-resultado').style.display = 'none';
+            document.getElementById('baja-botones').style.display = 'flex';
+            document.getElementById('btn-confirmar-baja').disabled = false;
+            document.getElementById('modal-baja').classList.add('open');
+        }
+
+        async function ejecutarDesvinculacion() {
+            const btn = document.getElementById('btn-confirmar-baja');
+            const causal = document.getElementById('baja-causal').value;
+            btn.disabled = true;
+            btn.textContent = "Ejecutando baja...";
+
+            try {
+                const res = await fetch('/api/desvincular', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ usuario: usuarioBajaActual, causal })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.error || "Error al desvincular.");
+                    btn.disabled = false;
+                    btn.textContent = "Confirmar Baja Ahora";
+                    return;
+                }
+
+                const box = document.getElementById('baja-resultado');
+                let html = `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:0.8rem; border-radius:8px; font-size:0.82rem; margin-bottom:0.8rem;">
+                    <strong>Baja completada:</strong> ${escapeHtml(data.message)}<br>
+                    <span style="font-size:0.76rem;">Bóveda: ${escapeHtml(data.vaultwarden_status)}</span>
+                </div>`;
+
+                if (data.pendientes_manuales && data.pendientes_manuales.length > 0) {
+                    html += `<div style="font-size:0.8rem; font-weight:700; margin-bottom:0.4rem;">Siguiente paso: Rotar claves compartidas del trabajador:</div>`;
+                    data.pendientes_manuales.forEach(p => {
+                        html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0.7rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:0.4rem;">
+                            <span style="font-size:0.82rem; font-weight:600;">${escapeHtml(p)}</span>
+                            <button class="btn btn-primary btn-sm" onclick="cerrarModal('modal-baja'); iniciarRotacion('${p}', '${usuarioBajaActual}')">Rotar Clave</button>
+                        </div>`;
+                    });
+                }
+
+                html += `<div style="text-align:right; margin-top:0.8rem;">
+                    <button class="btn btn-outline btn-sm" onclick="location.reload()">Finalizar y Actualizar</button>
+                </div>`;
+
+                box.innerHTML = html;
+                box.style.display = 'block';
+                document.getElementById('baja-botones').style.display = 'none';
+            } catch (err) {
+                showToast("Error de red ejecutando la baja.");
+                btn.disabled = false;
+                btn.textContent = "Confirmar Baja Ahora";
+            }
+        }
+
+        async function iniciarRotacion(plataforma, usuario) {
+            rotacionPlataforma = plataforma;
+            rotacionUsuario = usuario;
+            showToast(`Generando clave segura para ${plataforma}...`);
+
+            try {
+                const res = await fetch('/api/vault/rotar-clave', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ plataforma, usuario })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.error || "Error rotando clave.");
+                    return;
+                }
+
+                rotacionClavePlana = data.nueva_clave;
+                document.getElementById('rot-titulo').textContent = `Rotación: ${plataforma}`;
+                document.getElementById('rot-clave').textContent = rotacionClavePlana;
+                document.getElementById('rot-estado-vw').textContent = data.detalle;
+                document.getElementById('btn-confirmar-pega').style.display = usuario ? 'inline-flex' : 'none';
+                document.getElementById('modal-rotacion').classList.add('open');
+
+                if (rotacionInterval) clearInterval(rotacionInterval);
+                let restantes = 30;
+                const bar = document.getElementById('rot-timer-bar');
+                const lbl = document.getElementById('rot-segundos');
+                bar.style.width = '100%';
+                lbl.textContent = 'Se ocultará en 30s';
+
+                rotacionInterval = setInterval(() => {
+                    restantes -= 1;
+                    bar.style.width = `${(restantes / 30) * 100}%`;
+                    lbl.textContent = `Se ocultará en ${restantes}s`;
+                    if (restantes <= 0) {
+                        clearInterval(rotacionInterval);
+                        document.getElementById('rot-clave').textContent = '••••••••••••••••';
+                        rotacionClavePlana = '';
+                        lbl.textContent = 'Clave oculta por seguridad';
+                    }
+                }, 1000);
+            } catch (err) {
+                showToast("Error conectando con el módulo de bóveda.");
+            }
+        }
+
+        function copiarClave() {
+            if (!rotacionClavePlana) {
+                showToast("La clave ya expiró en pantalla. Genera una nueva si la necesitas.");
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(rotacionClavePlana);
+            } else {
+                const tmp = document.createElement('textarea');
+                tmp.value = rotacionClavePlana;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                document.body.removeChild(tmp);
+            }
+            showToast(`Contraseña de ${rotacionPlataforma} copiada al portapapeles.`);
+        }
+
+        async function confirmarPlataformaActualizada() {
+            await cerrarPendiente(rotacionUsuario, rotacionPlataforma);
+        }
+
+        async function cerrarPendiente(usuario, plataforma) {
+            const res = await fetch('/api/cerrar-pendiente', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ usuario, plataforma })
+            });
+            if (res.ok) {
+                showToast(`Cierre de ${plataforma} verificado.`);
+                setTimeout(() => location.reload(), 700);
+            }
+        }
+
+        let usuarioEliminarActual = "";
+
+        function abrirModalEliminar(usuario, nombre, pendientesCount) {
+            usuarioEliminarActual = usuario;
+            document.getElementById('elim-titulo').textContent = `Quitar a ${nombre} de la nómina`;
+            document.getElementById('elim-desc').textContent = `Se retirará '${usuario}' de la tabla operativa para mantenerla limpia. Sus registros de baja seguirán intactos en la pestaña Auditoría.`;
+            const alerta = document.getElementById('elim-alerta-pendientes');
+            if (pendientesCount > 0) {
+                alerta.textContent = `Aviso: este trabajador aún tiene ${pendientesCount} clave(s) compartida(s) pendiente(s) de rotar en Vaultwarden. Si lo quitas ahora, desaparecerá ese recordatorio.`;
+                alerta.style.display = 'block';
+            } else {
+                alerta.style.display = 'none';
+            }
+            const btn = document.getElementById('btn-confirmar-eliminar');
+            btn.disabled = false;
+            btn.textContent = "Quitar de la Tabla";
+            document.getElementById('modal-eliminar').classList.add('open');
+        }
+
+        async function ejecutarEliminacion() {
+            const btn = document.getElementById('btn-confirmar-eliminar');
+            btn.disabled = true;
+            btn.textContent = "Quitando...";
+            try {
+                const res = await fetch('/api/eliminar-registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ usuario: usuarioEliminarActual })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message);
+                    setTimeout(() => location.reload(), 700);
+                } else {
+                    showToast(data.error || "Error al quitar el registro.");
+                    btn.disabled = false;
+                    btn.textContent = "Quitar de la Tabla";
+                }
+            } catch (err) {
+                showToast("Error de red al eliminar el registro.");
+                btn.disabled = false;
+                btn.textContent = "Quitar de la Tabla";
+            }
+        }
+
+        async function reactivarUsuario(usuario) {
+            showToast(`Reactivando ${usuario} en Active Directory...`);
+            const res = await fetch('/api/reactivar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ usuario })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(data.message);
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showToast(data.error || "Error al reactivar.");
+            }
+        }
+
+                async function invitarMiembroVW(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-vw-invite');
+            btn.disabled = true;
+            btn.textContent = "Invitando...";
+            const plat = document.getElementById('vw-invite-plat').value;
+            const payload = {
+                email: document.getElementById('vw-invite-email').value,
+                tipo_rol: document.getElementById('vw-invite-rol').value,
+                alcances: plat ? [plat] : []
+            };
+            const res = await fetch('/api/vault/invitar-miembro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(data.message);
+                btn.disabled = false;
+                btn.textContent = "Invitar a Bóveda";
+                const box = document.getElementById('vw-invite-resultado') || document.getElementById('alta-resultado');
+                if (payload.alcances.length > 0 && box) {
+                    box.innerHTML = `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:1rem 1.1rem; border-radius:10px; font-size:0.84rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                        <div>
+                            <strong>Cuenta creada e invitación enviada:</strong> ${escapeHtml(data.message)}<br>
+                            <span style="font-size:0.78rem; color:#047857;">Siguiente paso: tras crear su clave maestra, confirma su acceso en la organización.</span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <a href="{{ vw_url }}/#/organizations/{{ vw_org_id }}/members" target="_blank" class="btn btn-primary btn-sm">Confirmar en Vaultwarden &nearr;</a>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="location.reload()">Actualizar Panel</button>
+                        </div>
+                    </div>`;
+                    box.style.display = 'block';
+                } else {
+                    setTimeout(() => location.reload(), 900);
+                }
+            } else {
+                showToast(data.error || "Error invitando a Vaultwarden.");
+                btn.disabled = false;
+                btn.textContent = "Invitar a Bóveda";
+            }
+        }
+
+        async function revocarMiembroVW(id, email) {
+            const res = await fetch('/api/vault/revocar-miembro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ id, email })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(data.message);
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showToast(data.error || "Error revocando miembro.");
+            }
+        }
+
+                let usuarioRenovarActual = "";
+
+        function formatearFechaISO(diasExtra) {
+            const d = new Date();
+            d.setDate(d.getDate() + diasExtra);
+            return d.toISOString().split('T')[0];
+        }
+
+        function toggleContratoCampos() {
+            const tipo = document.getElementById('alta-tipo-contrato').value;
+            const wrap = document.getElementById('wrap-contrato-plazo');
+            if (tipo === 'Plazo Fijo') {
+                wrap.style.display = 'block';
+                aplicarPresetContrato();
+            } else {
+                wrap.style.display = 'none';
+                document.getElementById('alta-fecha-fin').value = '';
+            }
+        }
+
+        function aplicarPresetContrato() {
+            const preset = document.getElementById('alta-dias-preset').value;
+            if (preset !== 'custom') {
+                document.getElementById('alta-fecha-fin').value = formatearFechaISO(parseInt(preset, 10));
+            }
+        }
+
+        function abrirModalRenovar(usuario, nombre, tipoActual, fechaActual) {
+            usuarioRenovarActual = usuario;
+            document.getElementById('ren-titulo').textContent = `Contrato de ${nombre}`;
+            const sel = document.getElementById('ren-tipo');
+            sel.value = tipoActual === 'Plazo Fijo' ? 'Plazo Fijo' : 'Indefinido';
+            document.getElementById('ren-fecha').value = fechaActual || formatearFechaISO(30);
+            toggleRenovarCampos();
+            document.getElementById('modal-renovar').classList.add('open');
+        }
+
+        function toggleRenovarCampos() {
+            const tipo = document.getElementById('ren-tipo').value;
+            document.getElementById('ren-fecha-wrap').style.display = tipo === 'Plazo Fijo' ? 'block' : 'none';
+        }
+
+        function sumarDiasRenovar(dias) {
+            document.getElementById('ren-fecha').value = formatearFechaISO(dias);
+        }
+
+        async function ejecutarRenovacion() {
+            const btn = document.getElementById('btn-confirmar-renovar');
+            btn.disabled = true;
+            btn.textContent = "Guardando...";
+            const payload = {
+                usuario: usuarioRenovarActual,
+                tipo_contrato: document.getElementById('ren-tipo').value,
+                fecha_fin_contrato: document.getElementById('ren-fecha').value
+            };
+            const res = await fetch('/api/renovar-contrato', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(data.message);
+                setTimeout(() => location.reload(), 700);
+            } else {
+                showToast(data.error || "Error actualizando contrato.");
+                btn.disabled = false;
+                btn.textContent = "Guardar Contrato";
+            }
+        }
+
+        async function crearTrabajador(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-crear');
+            btn.disabled = true;
+            btn.textContent = "Creando en AD...";
+
+            const alcances = Array.from(document.querySelectorAll('input[name="alcance"]:checked')).map(c => c.value);
+            const payload = {
+                usuario: document.getElementById('alta-usuario').value,
+                nombre: document.getElementById('alta-nombre').value,
+                departamento: document.getElementById('alta-depto').value,
+                email: document.getElementById('alta-email').value,
+                password: document.getElementById('alta-pass').value,
+                tipo_contrato: document.getElementById('alta-tipo-contrato').value,
+                fecha_fin_contrato: document.getElementById('alta-fecha-fin').value,
+                alcances
+            };
+
+            const res = await fetch('/api/crear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast(data.message);
+                btn.disabled = false;
+                btn.textContent = "Invitar a Bóveda";
+                const box = document.getElementById('vw-invite-resultado') || document.getElementById('alta-resultado');
+                if (payload.alcances.length > 0 && box) {
+                    box.innerHTML = `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:1rem 1.1rem; border-radius:10px; font-size:0.84rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                        <div>
+                            <strong>Cuenta creada e invitación enviada:</strong> ${escapeHtml(data.message)}<br>
+                            <span style="font-size:0.78rem; color:#047857;">Siguiente paso: tras crear su clave maestra, confirma su acceso en la organización.</span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <a href="{{ vw_url }}/#/organizations/{{ vw_org_id }}/members" target="_blank" class="btn btn-primary btn-sm">Confirmar en Vaultwarden &nearr;</a>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="location.reload()">Actualizar Panel</button>
+                        </div>
+                    </div>`;
+                    box.style.display = 'block';
+                } else {
+                    setTimeout(() => location.reload(), 900);
+                }
+            } else {
+                showToast(data.error || "Error creando trabajador.");
+                btn.disabled = false;
+                btn.textContent = "Crear Cuenta y Registrar";
+            }
+        }
+    </script>
+</body>
+</html>
