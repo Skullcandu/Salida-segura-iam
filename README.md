@@ -48,7 +48,7 @@
 
 | 1. Panel Ejecutivo e Integración | 2. Activación Zero-Knowledge (Vaultwarden) | 3. Offboarding en 1 Clic (37,8 s / 3 bajas) |
 | :---: | :---: | :---: |
-| ![Dashboard Salida Segura](docs/01-dashboard.png) | ![Vaultwarden Zero-Knowledge](docs/02-vault-zero-knowledge.png) | ![Offboarding Automatizado](docs/03-offboarding-37s.png) |
+| ![Dashboard Salida Segura](docs/01-Dashboard.png) | ![Vaultwarden Zero-Knowledge](docs/02-Vault-zero-knowledge.png) | ![Offboarding Automatizado](docs/03-offboarding-37s.png) |
 
 | 4. Rotación Segura de Claves Compartidas | 5. Bloqueo y Causal Legal en Active Directory | 6. Bitácora CSV (Ley N° 21.719) |
 | :---: | :---: | :---: |
