@@ -65,6 +65,12 @@
 
 ---
 
+## Documentación Operativa
+
+* 📘 **[Manual Oficial de Operación y Uso (PDF)](docs/Manual_de_Uso_Salida_Segura_Nexora.pdf)** — Guía paso a paso de onboarding en Active Directory, activación Zero-Knowledge en Vaultwarden, offboarding en 1 clic, rotación de credenciales compartidas y auditoría Ley N° 21.719.
+
+---
+
 ## Despliegue Local
 
 ```bash
